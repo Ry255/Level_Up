@@ -1,6 +1,7 @@
 package com.example.Evalucacion3.ApiUsuarios;
 
 import com.example.Evalucacion3.ApiUsuarios.dto.BoletaCreateRequest;
+import com.example.Evalucacion3.ApiUsuarios.exception.BadRequestException;
 import com.example.Evalucacion3.ApiUsuarios.exception.ConflictException;
 import com.example.Evalucacion3.ApiUsuarios.exception.NotFoundException;
 import com.example.Evalucacion3.ApiUsuarios.model.Boleta;
@@ -13,12 +14,15 @@ import com.example.Evalucacion3.ApiUsuarios.service.BoletaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -147,5 +151,49 @@ class BoletaServiceTest {
         Boleta b = boletaService.crear(CLIENTE, pedido(mouse, 1));
         boletaService.anular(b.getId());
         assertThrows(ConflictException.class, () -> boletaService.cambiarEstado(b.getId(), EstadoBoleta.ENTREGADA));
+    }
+
+    // ---------- v2: paginacion y filtros ----------
+
+    @Test
+    void buscarPaginaLosResultados() {
+        for (int i = 0; i < 3; i++) {
+            boletaService.crear(CLIENTE, pedido(mouse, 1));
+        }
+        Page<Boleta> pagina = boletaService.buscar(null, null, null, null, 0, 2, "id,asc");
+
+        assertEquals(2, pagina.getContent().size());
+        assertTrue(pagina.getTotalElements() >= 3);
+    }
+
+    @Test
+    void buscarFiltraPorEstado() {
+        Boleta a = boletaService.crear(CLIENTE, pedido(mouse, 1));
+        boletaService.crear(CLIENTE, pedido(mouse, 1));
+        boletaService.anular(a.getId());
+
+        Page<Boleta> anuladas = boletaService.buscar(EstadoBoleta.ANULADA, null, null, null, 0, 10, "id,asc");
+
+        assertTrue(anuladas.getContent().stream().allMatch(x -> x.getEstado() == EstadoBoleta.ANULADA));
+        assertTrue(anuladas.getContent().stream().anyMatch(x -> x.getId().equals(a.getId())));
+    }
+
+    @Test
+    void buscarConRangoDeFechasQueIncluyeHoy() {
+        Boleta b = boletaService.crear(CLIENTE, pedido(mouse, 1));
+        LocalDate hoy = LocalDate.now();
+
+        Page<Boleta> pagina = boletaService.buscar(null, null, hoy, hoy, 0, 50, "id,desc");
+
+        assertTrue(pagina.getContent().stream().anyMatch(x -> x.getId().equals(b.getId())));
+    }
+
+    @Test
+    void buscarConParametrosInvalidosDevuelveBadRequest() {
+        assertThrows(BadRequestException.class, () -> boletaService.buscar(null, null, null, null, 0, 0, "id,asc"));
+        assertThrows(BadRequestException.class, () -> boletaService.buscar(null, null, null, null, -1, 10, "id,asc"));
+        assertThrows(BadRequestException.class, () -> boletaService.buscar(null, null, null, null, 0, 10, "password,asc"));
+        assertThrows(BadRequestException.class, () -> boletaService.buscar(null, null,
+                LocalDate.now(), LocalDate.now().minusDays(1), 0, 10, "id,asc"));
     }
 }

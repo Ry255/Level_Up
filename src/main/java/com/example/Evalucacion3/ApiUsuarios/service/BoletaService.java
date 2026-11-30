@@ -13,12 +13,22 @@ import com.example.Evalucacion3.ApiUsuarios.repository.BoletaRepository;
 import com.example.Evalucacion3.ApiUsuarios.repository.DetalleBoletaRepository;
 import com.example.Evalucacion3.ApiUsuarios.repository.ProductoRepository;
 import com.example.Evalucacion3.ApiUsuarios.repository.UsuarioRepository;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Boletas: acceso a datos + reglas de compra (RN01 a RN08).
@@ -29,6 +39,10 @@ public class BoletaService {
 
     /** Descuento para usuarios Duoc (es_duoc = true): 20% sobre el subtotal. */
     private static final double DESCUENTO_DUOC = 0.20;
+
+    /** Campos por los que se permite ordenar en GET /v2/boletas. */
+    private static final Set<String> CAMPOS_ORDEN = Set.of("id", "fecha", "subtotal", "total", "estado");
+    private static final int TAMANO_MAXIMO = 50;
 
     private final BoletaRepository boletaRepository;
     private final DetalleBoletaRepository detalleBoletaRepository;
@@ -60,6 +74,51 @@ public class BoletaService {
     public List<DetalleBoleta> listarDetalles(Long boletaId) {
         obtener(boletaId);
         return detalleBoletaRepository.findByBoletaId(boletaId);
+    }
+
+    /**
+     * v2: boletas paginadas, ordenadas y con filtros opcionales (estado, usuario, rango de fechas).
+     * sort viene como "campo,asc" o "campo,desc" (por ejemplo "fecha,desc").
+     */
+    @Transactional(readOnly = true)
+    public Page<Boleta> buscar(EstadoBoleta estado, Long usuarioId, LocalDate desde, LocalDate hasta,
+                               int page, int size, String sort) {
+        if (page < 0) {
+            throw new BadRequestException("page no puede ser negativo");
+        }
+        if (size < 1 || size > TAMANO_MAXIMO) {
+            throw new BadRequestException("size debe estar entre 1 y " + TAMANO_MAXIMO);
+        }
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            throw new BadRequestException("'desde' no puede ser posterior a 'hasta'");
+        }
+
+        String[] partes = (sort == null || sort.isBlank() ? "fecha,desc" : sort).split(",");
+        String campo = partes[0].trim();
+        if (!CAMPOS_ORDEN.contains(campo)) {
+            throw new BadRequestException("No se puede ordenar por '" + campo + "'. Use: " + CAMPOS_ORDEN);
+        }
+        boolean ascendente = partes.length > 1 && partes[1].trim().equalsIgnoreCase("asc");
+        Sort orden = ascendente ? Sort.by(campo).ascending() : Sort.by(campo).descending();
+
+        Specification<Boleta> filtros = (root, query, cb) -> {
+            List<Predicate> condiciones = new ArrayList<>();
+            if (estado != null) {
+                condiciones.add(cb.equal(root.get("estado"), estado));
+            }
+            if (usuarioId != null) {
+                condiciones.add(cb.equal(root.get("usuario").get("id"), usuarioId));
+            }
+            if (desde != null) {
+                condiciones.add(cb.greaterThanOrEqualTo(root.<LocalDateTime>get("fecha"), desde.atStartOfDay()));
+            }
+            if (hasta != null) {
+                condiciones.add(cb.lessThanOrEqualTo(root.<LocalDateTime>get("fecha"), hasta.atTime(LocalTime.MAX)));
+            }
+            return cb.and(condiciones.toArray(new Predicate[0]));
+        };
+
+        return boletaRepository.findAll(filtros, PageRequest.of(page, size, orden));
     }
 
     @Transactional
