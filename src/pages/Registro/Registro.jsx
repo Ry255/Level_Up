@@ -6,23 +6,28 @@ export default function Registro() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [cargando, setCargando] = useState(false);
   const { registrar } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => { 
     e.preventDefault();
 
-    const resultado = registrar({
-      name: name.trim(),
+    setCargando(true); 
+
+    const resultado = await registrar({
+      nombre: name.trim(), 
       email: email.trim(),
       password: password.trim(),
     });
+
+    setCargando(false);
 
     if (!resultado.ok) {
       return alert(resultado.mensaje);
     }
 
-    alert("Registro Exitoso!");
+    alert("¡Registro Exitoso! Ahora puedes iniciar sesión.");
     navigate("/login");
   };
 
@@ -39,6 +44,7 @@ export default function Registro() {
           onChange={(e) => setName(e.target.value)}
           required
           autoFocus
+          disabled={cargando}
         />
 
         <label htmlFor="email">Mail</label>
@@ -49,6 +55,7 @@ export default function Registro() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          disabled={cargando}
         />
 
         <label htmlFor="password">Contraseña</label>
@@ -59,9 +66,14 @@ export default function Registro() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          disabled={cargando}
         />
 
-        <input type="submit" value="Registro" />
+        <input 
+          type="submit" 
+          value={cargando ? "Registrando..." : "Registrarse"} 
+          disabled={cargando}
+        />
       </form>
 
       <p>

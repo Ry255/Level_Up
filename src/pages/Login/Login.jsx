@@ -5,17 +5,23 @@ import { useAuth } from "../../context/AuthContext";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [cargando, setCargando] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!email || !password) {
       return alert("Completa todos los campos");
     }
 
-    const resultado = login(email.trim(), password.trim());
+    setCargando(true);
+
+
+    const resultado = await login(email.trim(), password.trim());
+
+    setCargando(false);
 
     if (!resultado.ok) {
       return alert(resultado.mensaje);
@@ -38,6 +44,7 @@ export default function Login() {
           onChange={(e) => setEmail(e.target.value)}
           required
           autoFocus
+          disabled={cargando}
         />
 
         <label htmlFor="password">Contraseña</label>
@@ -48,9 +55,15 @@ export default function Login() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          disabled={cargando}
         />
 
-        <input type="submit" value="Ingresar" />
+        {/* Cambia el texto del botón si está cargando */}
+        <input 
+          type="submit" 
+          value={cargando ? "Ingresando..." : "Ingresar"} 
+          disabled={cargando} 
+        />
       </form>
 
       <p>

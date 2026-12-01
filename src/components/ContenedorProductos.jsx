@@ -8,7 +8,7 @@ export default function ContenedorProductos({ productos }) {
   return (
     <div className="contenedor-card">
       {productos.map((p) => (
-        <ProductoCard key={p.codigo} producto={p} />
+        <ProductoCard key={p.id || p.codigo} producto={p} />
       ))}
     </div>
   );
