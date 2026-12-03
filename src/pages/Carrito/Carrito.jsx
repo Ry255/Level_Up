@@ -23,9 +23,15 @@ export default function Carrito() {
     setProcesando(true);
 
     try {
+      // Validar que todos los productos tengan un ID numérico válido
+      const productosSinId = carrito.filter(p => !p.id || isNaN(Number(p.id)));
+      if (productosSinId.length > 0) {
+        return alert("Algunos productos del carrito no tienen ID válido. Vuelve a agregarlos al carrito.");
+      }
+
       const items = carrito.map((prod) => ({
-        productoId: prod.id,
-        cantidad: prod.cantidad
+        productoId: Number(prod.id),
+        cantidad: Number(prod.cantidad) || 1
       }));
 
       const response = await axios.post(
@@ -44,7 +50,7 @@ export default function Carrito() {
       
     } catch (error) {
       console.error(error);
-      const mensajeError = error.response?.data?.mensaje || "Error al procesar la compra. Revisa el stock.";
+      const mensajeError = (error.response?.data?.mensaje ?? error.response?.data?.message) || "Error al procesar la compra. Revisa el stock.";
       alert(mensajeError);
     } finally {
       setProcesando(false);

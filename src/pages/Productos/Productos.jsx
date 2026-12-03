@@ -41,33 +41,45 @@ export default function Productos() {
 
   if (cargando) {
     return (
-      <div className="text-center mt-5">
-        <div className="spinner-border text-success" role="status">
-          <span className="visually-hidden">Cargando...</span>
+      <section className="container py-20">
+        <div className="text-center">
+          <div className="spinner-border text-[#39FF14] mb-4" role="status" style={{ width: "4rem", height: "4rem" }}>
+            <span className="visually-hidden">Cargando...</span>
+          </div>
+          <h4 className="text-[#e0e0e0]">Cargando productos...</h4>
         </div>
-        <h4 className="mt-3">Cargando productos...</h4>
-      </div>
+      </section>
     );
   }
 
   if (error) {
     return (
-      <div className="alert alert-danger text-center mt-5" role="alert">
-        {error}
-      </div>
+      <section className="container py-20">
+        <div className="max-w-md mx-auto p-6 rounded-xl bg-[#2a1a1a] border border-[#ff4444]/30 text-[#ff6b6b] text-center shadow-lg">
+          <h3 className="font-bold mb-2">⚠️ Error al cargar productos</h3>
+          <p className="text-[#b0b0b0]">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 bg-[#39FF14] text-black px-6 py-2 rounded-lg font-bold hover:bg-[#2ecc71] transition-all"
+          >
+            Reintentar
+          </button>
+        </div>
+      </section>
     );
   }
 
   return (
-    <section id="prueba">
+    <section className="container py-8">
       {busqueda && (
-        <h3 className="text-center mt-3">
-          Resultados para: <span className="text-success">"{busqueda}"</span>
+        <h3 className="text-center mb-6 text-2xl font-bold text-[#39FF14]">
+          Resultados para: <span className="text-[#e0e0e0]">"{busqueda}"</span>
         </h3>
       )}
-      {/* Si la lista esta vacia, mostramos un mensaje */}
       {lista.length === 0 ? (
-        <h4 className="text-center mt-5 text-muted">No se encontraron productos.</h4>
+        <div className="text-center py-20">
+          <h4 className="text-[#666] text-xl">No se encontraron productos.</h4>
+        </div>
       ) : (
         <ContenedorProductos productos={lista} />
       )}
