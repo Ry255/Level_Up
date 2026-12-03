@@ -4,7 +4,7 @@ import { jwtDecode } from "jwt-decode";
 
 const AuthContext = createContext();
 
-const API_URL = "http://localhost:8080"; 
+const API_URL = "http://localhost:8080";
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(() => {
@@ -45,7 +45,7 @@ export function AuthProvider({ children }) {
     } catch (error) {
       return { 
         ok: false, 
-        mensaje: error.response?.data?.mensaje || "Error al registrar usuario" 
+        mensaje: (error.response?.data?.mensaje ?? error.response?.data?.message) || "Error al registrar usuario" 
       };
     }
   };
@@ -79,7 +79,7 @@ export function AuthProvider({ children }) {
     } catch (error) {
       return { 
         ok: false, 
-        mensaje: error.response?.data?.mensaje || "Usuario y/o contraseña incorrectos!" 
+        mensaje: (error.response?.data?.mensaje ?? error.response?.data?.message) || "Usuario y/o contraseña incorrectos!" 
       };
     }
   };

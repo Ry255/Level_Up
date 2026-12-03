@@ -39,7 +39,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
-    alert("Sesion cerrada");
+    alert("Sesión cerrada");
     navigate("/");
   };
 
@@ -47,24 +47,23 @@ export default function Navbar() {
   const esAdmin = rol.includes("ADMINISTRADOR");
   const esVendedor = rol.includes("VENDEDOR");
   const esCliente = rol.includes("CLIENTE");
-  
-  // Logica de permisos
+
   const puedeVerTienda = !usuario || esCliente || esAdmin;
   const puedeVerOrdenes = usuario && (esVendedor || esAdmin);
 
   return (
-    <header>
+    <header className="sticky top-0 z-50">
       <nav
-        className="navbar navbar-expand-lg bg-dark border-bottom border-body"
+        className="navbar navbar-expand-lg bg-[#0a0a0a] border-bottom border-[#1a1a1a]"
         data-bs-theme="dark"
       >
         <div className="container-fluid">
-          <Link className="navbar-brand text-success" to="/">
+          <Link className="navbar-brand text-[#39FF14] font-black text-xl tracking-wider" to="/">
             Level UP
           </Link>
 
           <button
-            className="navbar-toggler"
+            className="navbar-toggler border-[#333]"
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#navbarSupportedContent"
@@ -77,31 +76,32 @@ export default function Navbar() {
 
           <div className="collapse navbar-collapse" id="navbarSupportedContent">
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-              {/* INICIO: Todos lo ven */}
               <li className="nav-item">
                 <Link className="nav-link" to="/">Inicio</Link>
               </li>
 
-              {/* PRODUCTOS: Todos lo ven */}
               <li className="nav-item">
                 <Link className="nav-link" to="/productos">Productos</Link>
               </li>
 
-              {/* CATEGORIAS Y CONTACTO: Solo Publico/Cliente/Admin (Oculto para Vendedor) */}
               {puedeVerTienda && (
                 <>
                   <li className="nav-item dropdown">
                     <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                      Categoria
+                      Categoría
                     </a>
-                    <ul className="dropdown-menu">
+                    <ul className="dropdown-menu bg-[#141414] border border-[#333]">
                       <li>
-                        <button className="dropdown-item" onClick={() => navigate("/productos")}>Todas</button>
+                        <button className="dropdown-item text-[#e0e0e0] hover:bg-[#39FF14] hover:text-black" onClick={() => navigate("/productos")}>
+                          Todas
+                        </button>
                       </li>
-                      <li><hr className="dropdown-divider" /></li>
+                      <li><hr className="dropdown-divider border-[#333]" /></li>
                       {categorias.map((cat) => (
                         <li key={cat}>
-                          <button className="dropdown-item" onClick={() => handleCategoria(cat)}>{cat}</button>
+                          <button className="dropdown-item text-[#e0e0e0] hover:bg-[#39FF14] hover:text-black" onClick={() => handleCategoria(cat)}>
+                            {cat}
+                          </button>
                         </li>
                       ))}
                     </ul>
@@ -112,7 +112,6 @@ export default function Navbar() {
                 </>
               )}
 
-              {/* CARRITO: Solo Cliente y Admin (Oculto para Vendedor) */}
               {puedeVerTienda && (
                 <li className="nav-item">
                   <Link className="nav-link" to="/carrito">
@@ -121,32 +120,45 @@ export default function Navbar() {
                 </li>
               )}
 
-              {/* ORDENES: Solo Vendedor y Admin */}
               {puedeVerOrdenes && (
                 <li className="nav-item">
-                  <Link className="nav-link text-warning" to="/ordenes">
-                    Ordenes (Ventas)
+                  <Link className="nav-link text-[#ffcc00]" to="/admin/boletas">
+                    Órdenes (Ventas)
                   </Link>
                 </li>
               )}
 
-              {/* USUARIOS: Solo Admin */}
               {usuario && esAdmin && (
                 <li className="nav-item">
-                  <Link className="nav-link text-danger" to="/usuarios">
-                    Gestion Usuarios
+                  <Link className="nav-link text-[#ff4444]" to="/admin/usuarios">
+                    Gestión Usuarios
+                  </Link>
+                </li>
+              )}
+
+              {usuario && esAdmin && (
+                <li className="nav-item">
+                  <Link className="nav-link text-[#ff4444]" to="/admin/productos">
+                    Gestión Productos
+                  </Link>
+                </li>
+              )}
+
+              {usuario && esAdmin && (
+                <li className="nav-item">
+                  <Link className="nav-link text-[#ff4444]" to="/admin/categorias">
+                    Gestión Categorías
                   </Link>
                 </li>
               )}
             </ul>
 
-            {/* BUSCADOR: Oculto para Vendedor */}
             {puedeVerTienda && (
               <form className="d-flex" role="search" onSubmit={handleBuscar}>
                 <input
-                  className="form-control me-2"
+                  className="form-control me-2 bg-[#1a1a1a] border-[#333] text-[#e0e0e0] focus:border-[#39FF14] focus:outline-none focus:ring-2 focus:ring-[#39FF14]/20"
                   type="search"
-                  placeholder="Buscar"
+                  placeholder="Buscar productos..."
                   aria-label="Search"
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
@@ -159,13 +171,13 @@ export default function Navbar() {
               {usuario ? (
                 <>
                   <li className="nav-item">
-                    <span className="navbar-text text-success me-2">
+                    <span className="navbar-text text-[#39FF14] font-semibold me-2">
                       Hola, {usuario.nombre}
                     </span>
                   </li>
                   <li className="nav-item">
                     <button className="btn btn-outline-danger btn-sm" onClick={handleLogout}>
-                      Cerrar sesion
+                      Cerrar sesión
                     </button>
                   </li>
                 </>
